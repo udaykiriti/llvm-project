@@ -130,6 +130,27 @@ func.func @nested_parallel(%0: memref<?x?x?xf64>) -> memref<?x?x?xf64> {
 
 // -----
 
+// Merging nested unsigned scf.parallel loops must keep the unsigned compare.
+func.func @nested_parallel_unsigned(%arg0: memref<?x?xi64>, %ub0: index, %ub1: index) {
+  %c0 = arith.constant 0 : index
+  %c1 = arith.constant 1 : index
+  %v = arith.constant 0 : i64
+  scf.parallel unsigned (%i) = (%c0) to (%ub0) step (%c1) {
+    scf.parallel unsigned (%j) = (%c0) to (%ub1) step (%c1) {
+      memref.store %v, %arg0[%i, %j] : memref<?x?xi64>
+      scf.reduce
+    }
+    scf.reduce
+  }
+  return
+}
+
+// CHECK-LABEL:   func @nested_parallel_unsigned(
+// CHECK:           scf.parallel unsigned ({{.*}}, {{.*}}) =
+// CHECK-NOT:       scf.parallel
+
+// -----
+
 func.func private @side_effect()
 func.func @one_unused(%cond: i1) -> (index) {
   %0, %1 = scf.if %cond -> (index, index) {

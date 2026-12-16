@@ -3302,8 +3302,8 @@ struct MergeNestedParallelLoops : public OpRewritePattern<ParallelOp> {
     auto newSteps = concatValues(op.getStep(), innerOp.getStep());
 
     rewriter.replaceOpWithNewOp<ParallelOp>(op, newLowerBounds, newUpperBounds,
-                                            newSteps, ValueRange(),
-                                            bodyBuilder);
+                                            newSteps, ValueRange(), bodyBuilder,
+                                            op.getUnsignedCmp());
     return success();
   }
 };
